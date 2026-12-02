@@ -563,7 +563,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-01-30T17:12:46+00:00"
+            "time": "2026-01-30T17:12:46+00:00",
+            "published-time": "2026-01-30T17:12:57+00:00"
         },
         {
             "name": "psr/container",
@@ -5692,5 +5693,5 @@
     "platform-overrides": {
         "php": "8.2.4"
     },
-    "plugin-api-version": "2.9.0"
+    "plugin-api-version": "2.11.0"
 }
