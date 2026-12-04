@@ -1,5 +1,5 @@
 services:
-  php82:
+  php83:
     build:
       dockerfile: docker/php/Dockerfile
       context: ./
@@ -20,10 +20,22 @@ services:
       - host.docker.internal:${HOST:-host-gateway}
 
   php84:
-    extends: php82
+    extends: php83
     build:
       args:
         PHP_VERSION: 8.4
+
+  php85:
+    extends: php83
+    build:
+      args:
+        PHP_VERSION: 8.5
+
+  php86:
+    extends: php83
+    build:
+      args:
+        PHP_VERSION: 8.6
 
 volumes:
   user-data:
