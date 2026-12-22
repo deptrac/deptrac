@@ -17,8 +17,6 @@ use PhpParser\Node\Stmt\Namespace_;
 use PhpParser\Node\Stmt\Trait_;
 use PhpParser\Node\Stmt\Use_;
 use PhpParser\NodeVisitorAbstract;
-use PHPStan\PhpDocParser\Ast\PhpDoc\TemplateTagValueNode;
-use PHPStan\PhpDocParser\Ast\PhpDoc\TypeAliasTagValueNode;
 use PHPStan\PhpDocParser\Lexer\Lexer;
 use PHPStan\PhpDocParser\Parser\PhpDocParser;
 use PHPStan\PhpDocParser\Parser\TokenIterator;
@@ -58,23 +56,14 @@ class NikicFileReferenceVisitor extends NodeVisitorAbstract
         }
         $docText = $docComment->getText();
 
-        // prevent expensive parsing, when not templates involved.
-        if (!str_contains($docText, '@template')
-            && !str_contains($docText, '@template-covariant')
-            && !str_contains($docText, '@phpstan-type')
-        ) {
+        // prevent expensive parsing, when neither templates nor type aliases are involved.
+        if (!str_contains($docText, 'template') && !str_contains($docText, '-type')) {
             return [];
         }
 
         $tokens = new TokenIterator($this->lexer->tokenize($docText));
-        $docNode = $this->docParser->parse($tokens);
 
-        $templateNames =
-            array_map(static fn (TemplateTagValueNode $tag): string => $tag->name,
-                $docNode->getTemplateTagValues() + $docNode->getTemplateTagValues('@template-covariant'));
-        $importNames = array_map(static fn (TypeAliasTagValueNode $tag): string => $tag->alias, $docNode->getTypeAliasTagValues());
-
-        return array_values($templateNames + $importNames);
+        return DocParsingHelper::getTagsIntroducingIgnoredNames($this->docParser->parse($tokens));
     }
 
     public function enterNode(Node $node)

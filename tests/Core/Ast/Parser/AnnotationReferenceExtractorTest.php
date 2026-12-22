@@ -21,6 +21,8 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Exception\RuntimeException;
 use Symfony\Component\Finder\SplFileInfo;
 use Tests\Deptrac\Deptrac\Core\Ast\Parser\Fixtures\AnnotationDependencyChild;
+use Tests\Deptrac\Deptrac\Core\Ast\Parser\Fixtures\TypeAliasDependency;
+use Tests\Deptrac\Deptrac\Core\Ast\Parser\Fixtures\TypeAliasProvider;
 
 final class AnnotationReferenceExtractorTest extends TestCase
 {
@@ -86,6 +88,21 @@ final class AnnotationReferenceExtractorTest extends TestCase
         self::assertSame($filePath, $annotationDependency[5]->context->fileOccurrence->filepath);
         self::assertSame(21, $annotationDependency[5]->context->fileOccurrence->line);
         self::assertSame('returntype', $annotationDependency[5]->context->dependencyType->value);
+    }
+
+    #[DataProvider('createParser')]
+    public function testTypeAliasesAreNotDependencies(ParserInterface $parser): void
+    {
+        $astFileReference = $parser->parseFile(__DIR__.'/Fixtures/TypeAliasDependency.php');
+
+        $dependencies = [];
+        foreach ($astFileReference->classLikeReferences as $classReference) {
+            foreach ($classReference->dependencies as $dependency) {
+                $dependencies[$classReference->getToken()->toString()][] = $dependency->token->toString();
+            }
+        }
+
+        self::assertSame([TypeAliasDependency::class => [TypeAliasProvider::class]], $dependencies);
     }
 
     /**

@@ -96,16 +96,22 @@ class DocParsingHelper
     /**
      * These tags produce "names" or tokens that should be ignored by Deptrac.
      *
+     * The tags are matched by the type of their value, so the `@phpstan-` and `@psalm-` variants are covered as well.
+     *
      * @return list<string>
      */
-    private static function getTagsIntroducingIgnoredNames(PhpDocNode $docNode): array
+    public static function getTagsIntroducingIgnoredNames(PhpDocNode $docNode): array
     {
-        $templateNames =
-            array_map(static fn (TemplateTagValueNode $tag): string => $tag->name,
-                $docNode->getTemplateTagValues() + $docNode->getTemplateTagValues('@template-covariant'));
-        $aliasNames = array_map(static fn (TypeAliasTagValueNode $tag): string => $tag->alias, $docNode->getTypeAliasTagValues());
-        $importNames = array_map(static fn (TypeAliasImportTagValueNode $tag): string => $tag->importedAs ?? $tag->importedAlias, $docNode->getTypeAliasImportTagValues());
+        $names = [];
+        foreach ($docNode->getTags() as $tag) {
+            $names[] = match (true) {
+                $tag->value instanceof TemplateTagValueNode => $tag->value->name,
+                $tag->value instanceof TypeAliasTagValueNode => $tag->value->alias,
+                $tag->value instanceof TypeAliasImportTagValueNode => $tag->value->importedAs ?? $tag->value->importedAlias,
+                default => null,
+            };
+        }
 
-        return array_values($templateNames + $aliasNames + $importNames);
+        return array_values(array_filter($names, static fn (?string $name): bool => null !== $name));
     }
 }
